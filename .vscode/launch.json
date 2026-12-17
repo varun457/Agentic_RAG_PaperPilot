@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Build index (ingest PDFs)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "researchpilot.cli",
+      "args": ["ingest"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2. API (FastAPI :8002)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["researchpilot.api:app", "--port", "8002", "--reload"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "3. Streamlit UI (:8501)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app/streamlit_app.py"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Ask a question (CLI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "researchpilot.cli",
+      "args": ["ask", "What is the main objective of the uploaded paper?"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

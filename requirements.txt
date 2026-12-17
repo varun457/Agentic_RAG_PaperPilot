@@ -1,0 +1,25 @@
+# Python 3.10 - 3.12 recommended
+# --- RAG / retrieval ---
+llama-index
+llama-index-vector-stores-chroma
+llama-index-embeddings-huggingface
+llama-index-retrievers-bm25
+chromadb
+sentence-transformers
+pymupdf
+# --- agent workflow ---
+langgraph
+langchain
+langchain-core
+langchain-groq
+langchain-google-genai
+langchain-openai
+ddgs
+# --- backend + UI ---
+fastapi
+uvicorn
+requests
+streamlit
+# --- misc ---
+python-dotenv
+pandas
