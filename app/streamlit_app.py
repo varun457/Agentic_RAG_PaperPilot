@@ -146,7 +146,20 @@ def _embedded_delete(path: str) -> dict:
 def _embedded_upload(files: list[tuple[str, bytes]]) -> list[dict]:
     from researchpilot import ingestion
 
-    return ingestion.ingest_uploaded_pdfs(files)
+    results = []
+    for filename, content in files:
+        try:
+            outcome = ingestion.ingest_pdf_bytes(filename or "document.pdf", content)
+            results.append({"file_name": filename, **outcome})
+        except ValueError as exc:
+            results.append({"file_name": filename, "status": "error", "message": str(exc)})
+        except Exception as exc:
+            results.append({
+                "file_name": filename,
+                "status": "error",
+                "message": f"Indexing failed: {type(exc).__name__}: {exc}",
+            })
+    return results
 
 
 def _embedded_stream_events(question: str, mode: str, llm_provider: str, cid: str):
