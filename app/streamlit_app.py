@@ -151,65 +151,16 @@ def _embedded_upload(files: list[tuple[str, bytes]]) -> list[dict]:
 
 def _embedded_stream_events(question: str, mode: str, llm_provider: str, cid: str):
     from researchpilot import api as rp_api
-    from researchpilot import storage
-    from researchpilot.graph import initial_state, research_graph
 
-    chat_history = storage.get_recent_messages(cid, limit=8)
-    storage.add_message(cid, "user", question, llm_provider=llm_provider)
-
-    state = initial_state(
-        question,
+    req = rp_api.StreamQueryRequest(
+        question=question,
         mode=mode,
         llm_provider=llm_provider,
-        chat_history=chat_history,
+        conversation_id=cid,
     )
-    final_state: dict = {}
-    for step in research_graph.stream(state, stream_mode="updates"):
-        for node_name, node_update in step.items():
-            if node_update:
-                final_state.update(node_update)
-            if node_name == "router":
-                route = (node_update or {}).get("route", "simple_qa")
-                yield {
-                    "type": "status",
-                    "node": "router",
-                    "route": route,
-                    "message": rp_api.ROUTE_MESSAGES.get(route, f"Route: {route}"),
-                }
-            elif node_name in rp_api.NODE_MESSAGES:
-                yield {
-                    "type": "status",
-                    "node": node_name,
-                    "message": rp_api.NODE_MESSAGES[node_name],
-                    "detail": rp_api._node_detail(node_name, node_update),
-                }
-
-    answer = final_state.get("answer", "")
-    sources = rp_api._format_sources(final_state.get("retrieved_evidence", []))
-    web_sources = rp_api._format_web_sources(final_state.get("web_evidence", []))
-    citation_audit = final_state.get("citation_audit", {})
-    route_used = final_state.get("route")
-
-    storage.add_message(
-        cid,
-        "assistant",
-        answer,
-        sources=sources,
-        web_sources=web_sources,
-        citation_audit=citation_audit,
-        route=route_used,
-        llm_provider=llm_provider,
-    )
-    yield {
-        "type": "complete",
-        "answer": answer,
-        "sources": sources,
-        "web_sources": web_sources,
-        "citation_audit": citation_audit,
-        "route": route_used,
-        "llm_provider": llm_provider,
-        "conversation_id": cid,
-    }
+    for line in rp_api.research_stream(req):
+        if line and line.strip():
+            yield json.loads(line)
 
 
 def api_get(path: str, timeout: int = 10) -> dict:
