@@ -154,7 +154,7 @@ def _embedded_stream_events(question: str, mode: str, llm_provider: str, cid: st
     from researchpilot import storage
     from researchpilot.graph import initial_state, research_graph
 
-    chat_history = storage.get_chat_history(cid)
+    chat_history = storage.get_recent_messages(cid, limit=8)
     storage.add_message(cid, "user", question, llm_provider=llm_provider)
 
     state = initial_state(
