@@ -25,7 +25,12 @@ def build_graph():
     wf.add_conditional_edges(
         "router",
         nodes.route_question,
-        {"general_qa": "general_qa", "simple_qa": "simple_qa", "deep_research": "planner"},
+        {
+            "general_qa": "general_qa",
+            "web_qa": "web_search",
+            "simple_qa": "simple_qa",
+            "deep_research": "planner",
+        },
     )
     wf.add_edge("general_qa", END)
 
@@ -55,11 +60,20 @@ def build_graph():
 research_graph = build_graph()
 
 
-def initial_state(question: str, mode: str = "Standard Q&A") -> ResearchState:
-    return {
+def initial_state(
+    question: str,
+    mode: str = "Standard Q&A",
+    llm_provider: str | None = None,
+    chat_history: list[dict[str, str]] | None = None,
+) -> ResearchState:
+    state: ResearchState = {
         "question": question,
         "mode": mode,
         "retry_count": 0,
         "retrieved_evidence": [],
         "web_evidence": [],
+        "chat_history": chat_history or [],
     }
+    if llm_provider:
+        state["llm_provider"] = llm_provider
+    return state

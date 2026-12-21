@@ -69,6 +69,8 @@ def reset_caches():
 
 
 def hybrid_retrieval(query: str) -> list[NodeWithScore]:
+    if not index_is_ready():
+        return []
     vector_retriever, bm25_retriever = get_retrievers()
     rankings: dict = {}
 

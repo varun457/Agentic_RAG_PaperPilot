@@ -1,8 +1,12 @@
 .env
+.streamlit/secrets.toml
+secrets.toml
 .venv/
 __pycache__/
 *.pyc
 chroma_db/
 data/*.pdf
+data/uploads/
+researchpilot.db
 eval_results.csv
 .ipynb_checkpoints/

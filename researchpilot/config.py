@@ -7,10 +7,12 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
-# ---- Paths (relative to project root; replaces /content/... from Colab) ----
-DATA_DIR = Path(os.getenv("DATA_DIR", ROOT_DIR / "data"))
-CHROMA_DIR = Path(os.getenv("CHROMA_DIR", ROOT_DIR / "chroma_db"))
+# ---- Paths (relative to project root / working directory) ----
+DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(DATA_DIR / "uploads")))
+CHROMA_DIR = Path(os.getenv("CHROMA_DIR", "chroma_db"))
 NODES_PATH = CHROMA_DIR / "nodes.jsonl"  # chunks saved for BM25 (it needs them in memory)
+DB_PATH = Path(os.getenv("DB_PATH", "researchpilot.db"))
 COLLECTION_NAME = "researchpilot_documents"
 
 # ---- Models ----
@@ -29,7 +31,7 @@ MIN_PAGE_CHARS = 100  # pages with less text are skipped (likely scans/blank)
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
 MODEL_CONFIG = {
     "groq": {"model": "openai/gpt-oss-120b", "api_key_env": "GROQ_API_KEY"},
-    "google_genai": {"model": "gemini-2.5-flash", "api_key_env": "GOOGLE_API_KEY"},
+    "google_genai": {"model": "gemini-3.5-flash-lite", "api_key_env": "GOOGLE_API_KEY"},
     "openai": {"model": "gpt-4o-mini", "api_key_env": "OPENAI_API_KEY"},
 }
 
